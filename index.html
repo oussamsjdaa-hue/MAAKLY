@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MAAKLY - ديما معاك</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+body{background:#f0f2f5;color:#050505;overflow-x:hidden}
+a{color:#1877f2;text-decoration:none}.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:50;background:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;box-shadow:0 1px 4px #0002}
+.logo{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#1877f2);color:#fff;display:grid;place-items:center;font-weight:900;font-size:24px}
+.search{flex:1;background:#f0f2f5;border-radius:20px;padding:9px 12px;border:0;outline:0}
+.ic{width:38px;height:38px;border-radius:50%;background:#e4e6eb;display:grid;place-items:center;font-size:18px;cursor:pointer}
+.nav{position:sticky;top:56px;z-index:49;background:#fff;display:flex;border-bottom:1px solid #ddd}
+.nav button{flex:1;padding:12px 0;border:0;background:#fff;font-size:20px;cursor:pointer}
+.nav button.on{color:#1877f2;border-bottom:3px solid #1877f2}
+.page{padding:10px;max-width:620px;margin:auto;padding-bottom:90px}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px #0001}
+.row{display:flex;align-items:center;gap:10px}
+.ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#1877f2);color:#fff;display:grid;place-items:center;font-weight:800}
+.ava2{width:42px;height:42px;border-radius:50%;background:#ddd;display:grid;place-items:center;font-size:20px}
+.inp{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:10px 12px;outline:0}
+.btns{display:flex;gap:6px;margin-top:10px}.btns button{flex:1;border:0;background:#f0f2f5;padding:9px;border-radius:8px;cursor:pointer;font-weight:600}
+.post-img{width:100%;border-radius:10px;margin-top:10px;min-height:180px;background:linear-gradient(135deg,#a78bfa,#60a5fa,#f472b6);display:grid;place-items:center;color:#fff;font-size:44px;font-weight:900}
+.actions{display:flex;border-top:1px solid #eee;margin-top:10px;padding-top:8px}.actions button{flex:1;border:0;background:#fff;padding:8px;cursor:pointer;font-weight:600}
+.actions button.on{color:#1877f2}.muted{color:#65676b;font-size:13px}.small{font-size:13px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-top:8px;font-size:16px}
+.primary{width:100%;background:#1877f2;color:#fff;border:0;padding:12px;border-radius:8px;font-size:17px;font-weight:700;margin-top:10px;cursor:pointer}
+.green{background:#42b72a}.center{text-align:center}
+.login{max-width:420px;margin:20px auto;padding:10px}.login .biglogo{width:90px;height:90px;font-size:54px;margin:10px auto}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:60}
+.bottom button{flex:1;padding:12px 0;border:0;background:#fff;font-size:22px;cursor:pointer}.bottom button.on{color:#1877f2}
+.reel{height:calc(100vh - 110px);background:#000;color:#fff;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;margin-bottom:10px}
+.reel .bg{position:absolute;inset:0;display:grid;place-items:center;font-size:70px;font-weight:900;background:linear-gradient(180deg,#7b2ff7,#111)}
+.reel .info{position:relative;padding:14px;z-index:2}.side{position:absolute;left:10px;bottom:90px;display:flex;flex-direction:column;gap:10px;z-index:2}.side button{width:46px;height:46px;border-radius:50%;border:0;background:#fff3;font-size:20px;color:#fff;cursor:pointer}
+.dot{position:fixed;bottom:4px;left:4px;width:8px;height:8px;border-radius:50%;background:#ccc;z-index:99;cursor:pointer}
+.modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:100;padding:16px}.box{background:#fff;width:100%;max-width:420px;border-radius:12px;padding:16px;max-height:90vh;overflow:auto}
+.comment{display:flex;gap:8px;margin-top:8px}.comment input{margin:0}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:#fff;border-radius:10px;overflow:hidden}.item div{padding:8px}
+</style></head>
+<body>
+<div id="loginPage" class="login">
+<div class="center"><div class="logo biglogo">M</div><h1 style="color:#1877f2;font-size:42px">MAAKLY</h1><p class="muted">ديما معاك</p></div>
+<div class="card"><input id="em" placeholder="البريد الإلكتروني أو رقم الهاتف"><input id="pw" type="password" placeholder="كلمة السر">
+<button class="primary" onclick="login()">تسجيل الدخول</button><p id="err" class="center" style="color:red;margin-top:8px"></p>
+<p class="center small" style="margin-top:10px"><a href="#" onclick="alert('تواصل مع الدعم من داخل التطبيق')">نسيت كلمة السر؟</a></p><hr style="margin:14px 0">
+<button class="primary green" onclick="showReg()">إنشاء حساب جديد</button>
+<div id="reg" class="hidden"><input id="rn" placeholder="الاسم الكامل"><input id="re" placeholder="البريد الإلكتروني"><input id="rp" type="password" placeholder="كلمة سر جديدة"><button class="primary green" onclick="register()">إنشاء الحساب</button></div>
+<p class="center muted small" style="margin-top:14px">حساب تجريبي: MAAKLY / 123456<br>أو أنشئ حسابك الخاص</p></div></div>
+
+<div id="app" class="hidden">
+<div class="top"><div class="logo">M</div><input class="search" placeholder="قلب في MAAKLY" oninput="doSearch(this.value)"><div class="ic" onclick="go('msgs')">💬</div><div class="ic" onclick="go('menu')">☰</div></div>
+<div class="nav"><button class="on" onclick="go('home',this)">🏠</button><button onclick="go('reels',this)">🎬</button><button onclick="go('market',this)">🛒</button><button onclick="go('pages',this)">📄</button><button onclick="go('profile',this)">👤</button></div>
+
+<div id="p-home" class="page">
+<div class="card"><div class="row"><div class="ava" id="myAva">M</div><input class="inp" placeholder="شنو كتفكر؟" onclick="openPost()"><button class="primary" style="width:auto;margin:0;padding:10px 14px" onclick="openPost()">نشر</button></div>
+<div class="btns"><button onclick="openPost()">📷 صورة</button><button onclick="openPost()">🎥 فيديو</button><button onclick="go('reels')">🎬 ريلز</button></div></div>
+<div id="feed"></div>
+<div class="card center"><b>MAAKLY</b> <span style="color:#1877f2">✔</span><p class="muted">10,000,000 متابع • الحساب الرسمي</p><button class="primary" id="followMain" onclick="toggleFollow(this)">متابعة</button></div>
+</div>
+
+<div id="p-reels" class="page hidden"><p class="center muted">سحب لفوق / لتحت - ريلز واحد بواحد</p><div id="reelsBox"></div></div>
+<div id="p-market" class="page hidden"><h2>سوق ماكلي 🛒</h2><div class="shop" id="shop"></div></div>
+<div id="p-pages" class="page hidden"><div id="pagesBox"></div></div>
+<div id="p-profile" class="page hidden"><div class="card center"><div class="ava" style="width:90px;height:90px;font-size:40px;margin:auto" id="profAva">M</div><h2 id="profName">MAAKLY</h2><p class="muted" id="profSub">10,000,000 متابع</p><div class="btns"><button onclick="alert('تم تعديل الملف الشخصي')">تعديل الملف</button><button onclick="alert('تمت مشاركة الملف')">مشاركة</button></div></div><div class="card"><b>منشوراتي</b><div id="myPosts"></div></div></div>
+<div id="p-msgs" class="page hidden"><h2>الرسائل</h2><div id="chats"></div></div>
+<div id="p-menu" class="page hidden"><h2>القائمة</h2><div id="menuList"></div><div style="height:30px"></div></div>
+<div id="p-search" class="page hidden"><h2>نتائج البحث</h2><div id="searchRes"></div></div>
+
+<div class="bottom"><button class="on" onclick="go('home',this)">🏠</button><button onclick="go('reels',this)">🎬</button><button onclick="openPost()">➕</button><button onclick="go('market',this)">🛒</button><button onclick="go('menu',this)">☰</button></div>
+</div>
+
+<div class="dot" title="." onclick="askPin()"></div>
+
+<div id="postModal" class="modal hidden"><div class="box"><h3>إنشاء منشور</h3><textarea id="postText" style="width:100%;height:90px;padding:10px;border:1px solid #ddd;border-radius:8px;margin-top:10px" placeholder="شنو كتفكر؟"></textarea>
+<div class="btns"><button onclick="pickMedia('📷 صورة')">📷 صورة</button><button onclick="pickMedia('🎥 فيديو')">🎥 فيديو</button></div><p id="picked" class="muted"></p>
+<button class="primary" onclick="publish()">نشر</button><button class="primary" style="background:#eee;color:#000" onclick="closePost()">إلغاء</button></div></div>
+
+<div id="pinModal" class="modal hidden"><div class="box"><h3>لوحة المطور</h3><input id="pinIn" type="password" placeholder="PIN"><button class="primary" onclick="checkPin()">دخول</button><button class="primary" style="background:#eee;color:#000" onclick="closePin()">إلغاء</button><p id="pinErr" style="color:red"></p>
+<div id="devBox" class="hidden"><p><b>المستخدمين:</b> <span id="userCount"></span></p><p><b>المنشورات:</b> <span id="postCount"></span></p><button class="primary green" onclick="alert('تم حفظ الإعدادات')">حفظ</button></div></div></div>
+
+<script>
+let users=JSON.parse(localStorage.getItem('maakly_users')||'[]');
+if(!users.find(u=>u.name==='MAAKLY')) users.unshift({name:'MAAKLY',email:'MAAKLY',pass:'123456',followers:10000000,verified:true});
+let posts=JSON.parse(localStorage.getItem('maakly_posts')||'null')||[
+{id:1,name:'MAAKLY',text:'مرحبا بيك فـ MAAKLY - ديما معاك ❤️',emoji:'💜',likes:1240,comments:['زوين بزاف 🔥','أحسن تطبيق']},
+{id:2,name:'سارة',text:'نهار زوين فـ المهدية 🌊',emoji:'🌊',likes:86,comments:['تبارك الله']},
+{id:3,name:'يوسف',text:'شكون باغي يخرج اليوم؟',emoji:'⚽',likes:42,comments:[]}];
+let me=null, picked='';
+function save(){localStorage.setItem('maakly_users',JSON.stringify(users));localStorage.setItem('maakly_posts',JSON.stringify(posts));}
+function showReg(){document.getElementById('reg').classList.remove('hidden')}
+function register(){let n=rn.value.trim(),e=re.value.trim(),p=rp.value;if(!n||!e||!p) return alert('عمر جميع الخانات');if(users.find(u=>u.email===e)) return alert('هاد الحساب كاين من قبل');users.push({name:n,email:e,pass:p,followers:0});save();alert('تم إنشاء حسابك - دخل دابا');}
+function login(){let e=em.value.trim(),p=pw.value;let u=users.find(x=>x.email===e);if(!u){err.textContent='الحساب مكاينش - أنشئ حساب جديد';return}if(u.pass!==p){err.textContent='كلمة السر غالطة';return}me=u;loginPage.classList.add('hidden');app.classList.remove('hidden');myAva.textContent=me.name[0];profName.textContent=me.name;profAva.textContent=me.name[0];profSub.textContent=(me.followers||0)+' متابع';render();}
+function go(page,btn){['home','reels','market','pages','profile','msgs','menu','search'].forEach(x=>document.getElementById('p-'+x).classList.add('hidden'));document.getElementById('p-'+page).classList.remove('hidden');document.querySelectorAll('.nav button,.bottom button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');if(page==='reels')renderReels();if(page==='market')renderShop();if(page==='pages')renderPages();if(page==='msgs')renderChats();if(page==='menu')renderMenu();}
+function render(){feed.innerHTML=posts.map(p=>`<div class="card"><div class="row"><div class="ava">${p.name[0]}</div><div><b>${p.name} ${p.name==='MAAKLY'?'✔':''}</b><p class="muted">الآن • 🌍</p></div></div><p style="margin:10px 0">${p.text}</p><div class="post-img">${p.emoji}</div><p class="muted" style="margin-top:8px">❤️ ${p.likes} • 💬 ${p.comments.length} تعليق</p><div class="actions"><button onclick="likePost(${p.id},this)">👍 إعجاب</button><button onclick="commentPost(${p.id})">💬 تعليق</button><button onclick="sharePost()">↗️ مشاركة</button><button onclick="savePost(this)">🔖 حفظ</button></div><div id="c-${p.id}">${p.comments.map(c=>`<div class="comment"><div class="ava2">👤</div><div class="card" style="margin:0;padding:8px">${c}</div></div>`).join('')}</div></div>`).join('');myPosts.innerHTML=posts.filter(p=>me&&p.name===me.name).map(p=>`<p style="margin-top:8px">${p.text}</p>`).join('')||'<p class="muted">مازال ما نشرتي والو</p>';}
+function likePost(id,btn){let p=posts.find(x=>x.id===id);p.likes++;btn.classList.add('on');btn.textContent='❤️ تم الإعجاب';save();render();}
+function commentPost(id){let t=prompt('كتب تعليقك:');if(!t)return;posts.find(x=>x.id===id).comments.push(t);save();render();}
+function sharePost(){alert('تمت مشاركة المنشور ✅');}
+function savePost(b){b.textContent='✅ تم الحفظ';b.classList.add('on');}
+function openPost(){postModal.classList.remove('hidden')} function closePost(){postModal.classList.add('hidden')}
+function pickMedia(t){picked=t;document.getElementById('picked').textContent='تم اختيار: '+t+' - يمكنك اختيار صورة / فيديو من هاتفك عند النشر الحقيقي';}
+function publish(){let t=postText.value.trim();if(!t&&!picked)return alert('كتب شي حاجة');posts.unshift({id:Date.now(),name:me.name,text:t||picked,emoji:'✨',likes:0,comments:[]});save();closePost();postText.value='';picked='';go('home');render();alert('تم النشر ✅');}
+function toggleFollow(b){if(b.textContent==='متابعة'){b.textContent='تمت المتابعة ✓';b.style.background='#42b72a'}else{b.textContent='متابعة';b.style.background='#1877f2'}}
+function renderReels(){reelsBox.innerHTML=[{t:'ريلز MAAKLY 💜',e:'💜'},{t:'المهدية 🌊',e:'🌊'},{t:'كرة ⚽',e:'⚽'}].map((r,i)=>`<div class="reel"><div class="bg">${r.e}</div><div class="info"><b>${r.t}</b><p>@maakly • تابعني</p></div><div class="side"><button onclick="this.textContent='❤️';alert('تم الإعجاب')">❤️</button><button onclick="alert('التعليقات مفتوحة')">💬</button><button onclick="alert('تمت المشاركة')">↗️</button><button onclick="alert('تم الحفظ')">🔖</button></div></div>`).join('');}
+function renderShop(){shop.innerHTML=[['آيفون','2500 درهم','📱'],['حذاء رياضي','350 درهم','👟'],['ساعة','499 درهم','⌚'],['سماعات','199 درهم','🎧']].map(s=>`<div class="item"><div class="post-img" style="border-radius:0;min-height:120px">${s[2]}</div><div><b>${s[0]}</b><p>${s[1]}</p><button class="primary" style="margin:0;padding:8px" onclick="alert('تم إرسال طلب الشراء ✅')">شراء</button></div></div>`).join('');}
+function renderPages(){pagesBox.innerHTML=[['MAAKLY الرسمية','10M متابع','💜'],['سوق ماكلي','250K متابع','🛒'],['رياضة المغرب','890K متابع','⚽']].map(p=>`<div class="card"><div class="row"><div class="ava">${p[2]}</div><div><b>${p[0]}</b><p class="muted">${p[1]}</p></div></div><div class="btns"><button onclick="this.textContent='تمت المتابعة ✓'">متابعة</button><button onclick="alert('تم فتح المتجر')">المتجر</button></div><p class="muted" style="margin-top:8px">⭐⭐⭐⭐⭐ 4.9 - التقييم</p></div>`).join('');}
+function renderChats(){chats.innerHTML=['سارة','يوسف','أمين'].map(n=>`<div class="card" onclick="alert('فتح محادثة مع ${n}')"><div class="row"><div class="ava2">👤</div><b>${n}</b><span class="muted">• سلام 👋</span></div></div>`).join('');}
+function renderMenu(){menuList.innerHTML=['👤 الملف الشخصي','🛒 سوق ماكلي','📄 الصفحات','🔖 المحفوظات','⚙️ الإعدادات','🚪 تسجيل الخروج'].map(m=>`<div class="card" onclick="menuClick('${m}')">${m}</div>`).join('');}
+function menuClick(m){if(m.includes('خروج')){location.reload()}else alert(m)}
+function doSearch(v){if(!v)return;go('search');searchRes.innerHTML=`<div class="card">نتائج لـ: <b>${v}</b><p class="muted">MAAKLY • سوق ماكلي • صفحات</p></div>`}
+function askPin(){pinModal.classList.remove('hidden')} function closePin(){pinModal.classList.add('hidden')}
+function checkPin(){if(pinIn.value==='2001'){devBox.classList.remove('hidden');userCount.textContent=users.length;postCount.textContent=posts.length;pinErr.textContent=''}else{pinErr.textContent='PIN غالط';devBox.classList.add('hidden')}}
+renderReels();renderShop();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
