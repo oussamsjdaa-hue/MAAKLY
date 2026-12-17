@@ -1063,11 +1063,17 @@ async function ensureProfile(user,name,username){
  return r.data}
 document.addEventListener('click',async function(e){
  if(e.target.id==='signupBtn'){e.preventDefault();e.stopImmediatePropagation();
-  var name=$('signupName').value.trim(),user=$('signupUser').value.trim(),
-      email=$('signupEmail').value.trim(),pass=$('signupPass').value,err=$('signupError');
-  var r=await db.auth.signUp({email:email,password:pass});
+  var name=$('signupName').value.trim(),user=$('signupUser').value.trim().replace('@',''),
+      email=$('signupEmail').value.trim().toLowerCase(),pass=$('signupPass').value,err=$('signupError');
+  if(!name||!user||!email||!pass){err.textContent='عمّر جميع الخانات';err.style.display='block';return}
+  await db.auth.signOut();
+  var r=await db.auth.signUp({email:email,password:pass,options:{data:{name:name,username:user}}});
   if(r.error){err.textContent=r.error.message;err.style.display='block';return}
-  if(r.data.session){await ensureProfile(r.data.user,name,user);toast('تصاوب الحساب 🎉');enter()}
+  if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){err.textContent='هاد الإيميل مسجل من قبل، سجّل الدخول بيه ولا بدّل الإيميل';err.style.display='block';return}
+  if(r.data.session){
+   var pr=await db.from('profiles').upsert({id:r.data.user.id,name:name,username:user},{onConflict:'id'}).select().single();
+   if(pr.error){var u2=user+Math.floor(1000+Math.random()*9000);await db.from('profiles').upsert({id:r.data.user.id,name:name,username:u2},{onConflict:'id'})}
+   toast('تصاوب الحساب 🎉');enter();setTimeout(function(){location.reload()},600)}
   else{err.textContent='تأكد من الإيميل ديالك باش تفعّل الحساب، من بعد سجّل الدخول';err.style.display='block';err.style.color='#00a400'}}
  if(e.target.id==='loginBtn'){e.preventDefault();e.stopImmediatePropagation();
   var email=$('loginUser').value.trim(),pass=$('loginPass').value,err=$('loginError');
@@ -1379,7 +1385,7 @@ function start(){ if(!window.mkDb)return setTimeout(start,400);
 start();
 })();
 </script>
-<script id="mkVersion">document.title="MAAKLY";var v=document.createElement("div");v.textContent="MAAKLY • نسخة 7";v.style.cssText="position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#999;z-index:5;pointer-events:none";document.body.appendChild(v);</script>
+<script id="mkVersion">document.title="MAAKLY";var v=document.createElement("div");v.textContent="MAAKLY • نسخة 8";v.style.cssText="position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#999;z-index:5;pointer-events:none";document.body.appendChild(v);</script>
 <script id="mkPersonalJs">(function(){
 function start(){ if(!window.mkDb)return setTimeout(start,600);
  var db=window.mkDb, me=null, pr=null;
