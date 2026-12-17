@@ -489,3 +489,65 @@ function previewImg(input, imgId){
       localStorage.setItem(SESS, JSON.stringify({id:found.id, name:found.name, user:found.user}));
       showGate(false); return true;
     }
+    return false;
+  }
+  document.addEventListener('click', function(e){
+    if(e.target && e.target.id==='loginBtn'){
+      e.preventDefault();
+      var u=document.getElementById('loginUser').value.trim();
+      var pw=document.getElementById('loginPass').value;
+      if(login(u,pw)){ document.getElementById('loginError').style.display='none'; }
+      else { document.getElementById('loginError').style.display='block'; }
+    }
+    if(e.target && e.target.id==='signupBtn'){
+      e.preventDefault();
+      var name=document.getElementById('signupName').value.trim();
+      var user=document.getElementById('signupUser').value.trim().replace('@','');
+      var email=document.getElementById('signupEmail').value.trim();
+      var pw=document.getElementById('signupPass').value;
+      if(!name||!user||!email||!pw){ document.getElementById('signupError').style.display='block'; return; }
+      var accs=getAccs();
+      if(accs.find(function(a){return a.user===user})){ document.getElementById('signupError').textContent='اسم المستخدم موجود'; document.getElementById('signupError').style.display='block'; return; }
+      var id='u'+Date.now();
+      accs.push({id:id, name:name, user:user, email:email, pass:pw, letter:name.charAt(0).toUpperCase(), color:'#00a400', bio:'حساب جديد'});
+      saveAccs(accs);
+      localStorage.setItem(SESS, JSON.stringify({id:id, name:name, user:user}));
+      showGate(false);
+    }
+    if(e.target && e.target.id==='logoutBtn'){
+      e.preventDefault(); localStorage.removeItem(SESS); showGate(true);
+    }
+  });
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', function(){ showGate(!isLogged()); }); } else { showGate(!isLogged()); }
+})();
+</script>
+
+<script>
+function copyInviteCode(btn){
+  var code = document.getElementById('inviteCodeText').textContent.trim();
+  function done(){
+    if(btn){ btn.textContent='✅ تم النسخ'; btn.classList.add('copied'); setTimeout(function(){ btn.textContent='📋 نسخ الكود'; btn.classList.remove('copied'); },2000); }
+    var m=document.getElementById('copyMsg'); if(m) m.style.display='block';
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(done).catch(function(){ fallbackCopy(code); done(); }); }
+  else { fallbackCopy(code); done(); }
+}
+function fallbackCopy(text){
+  var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+</script>
+
+<script>
+function copyAppCode(btn){
+  var code = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  function done(){
+    if(btn){ btn.textContent='✅ تم النسخ'; btn.classList.add('copied'); setTimeout(function(){ btn.textContent='📋 نسخ كود التطبيق'; btn.classList.remove('copied'); },2000); }
+    var m=document.getElementById('appCopyMsg'); if(m) m.style.display='block';
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(done).catch(function(){ fallbackCopy(code); done(); }); }
+  else { fallbackCopy(code); done(); }
+}
+</script>
+</body></html>
