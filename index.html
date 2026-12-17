@@ -229,3 +229,263 @@ var reelsData=[
   {id:1, name:'SHADOW ANGEL', handle:'@shadow1_angel', likes:1240, comments:['زوين','ناضي'], media:DEFAULT_PHOTO2, type:'image', followed:false},
   {id:2, name:'MAAKLY', handle:'@maakly', likes:890, comments:['أحسن تطبيق'], media:DEFAULT_PHOTO2, type:'image', followed:false},
   {id:3, name:'سارة', han
+function go(name){
+  var t=document.getElementById('toast');
+  if(t){t.textContent=''; t.style.display='block'; setTimeout(function(){t.style.display='none';},1200);}
+  var views=['home','reels','market','pages','profile','messages','notifications','menu','search'];
+  for(var i=0;i<views.length;i++){var el=document.getElementById('view-'+views[i]); if(el) el.classList.add('hidden');}
+  var cur=document.getElementById('view-'+name); if(cur) cur.classList.remove('hidden');
+  var navs=['home','reels','market','pages','profile'];
+  for(var j=0;j<navs.length;j++){var b=document.getElementById('n-'+navs[j]); if(b) b.classList.toggle('on', navs[j]===name);}
+  var bots=['home','reels','market','menu'];
+  for(var k=0;k<bots.length;k++){var bb=document.getElementById('b-'+bots[k]); if(bb) bb.classList.toggle('on', bots[k]===name);}
+  if(name==='reels') renderReels();
+  window.scrollTo(0,0);
+}
+function likeBtn(btn){
+  if(btn.classList.contains('on')){btn.classList.remove('on'); return;}
+  btn.classList.add('on');
+  var s=btn.querySelector('span'); if(s){s.textContent=parseInt(s.textContent||'0')+1;}
+}
+function commentBtn(btn){
+  var t=prompt('كتب تعليقك:');
+  if(!t) return;
+  var card=btn;
+  while(card && !card.classList.contains('card')){card=card.parentElement;}
+  if(!card) return;
+  var box=card.querySelector('.cbox');
+  if(box){var d=document.createElement('div'); d.style.cssText='display:flex;gap:8px;margin-top:8px'; d.innerHTML='<div class="ava" style="width:32px;height:32px">S</div><div class="card" style="margin:0;padding:8px">'+t+'</div>'; box.appendChild(d);}
+}
+function openPost(){document.getElementById('postModal').classList.remove('hidden');}
+function closePost(){document.getElementById('postModal').classList.add('hidden');}
+function previewMedia(input){
+  var f=input.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(e){
+    picked=e.target.result; pickedType=f.type;
+    document.getElementById('picked').textContent=f.name;
+    if(f.type.indexOf('video')===0){document.getElementById('mediaPreview').innerHTML='<video src="'+picked+'" controls style="width:100%;border-radius:10px"></video>';}
+    else{document.getElementById('mediaPreview').innerHTML='<img src="'+picked+'" style="width:100%;border-radius:10px">';}
+  };
+  r.readAsDataURL(f);
+}
+function publish(){
+  var t=document.getElementById('postText').value;
+  if(!t && !picked){alert('كتب شي حاجة'); return;}
+  var mediaHtml='';
+  if(picked){
+    if(pickedType.indexOf('video')===0){mediaHtml='<video src="'+picked+'" controls style="width:100%;border-radius:10px;margin-top:10px"></video>';}
+    else{mediaHtml='<img src="'+picked+'" style="width:100%;border-radius:10px;margin-top:10px">';}
+  }
+  var div=document.createElement('div');
+  div.className='card';
+  // سطر 533: div.innerHTML = منشور SHADOW ANGEL + أزرار إعجاب / تعليق / مشاركة (نفس تصميم باقي المنشورات)
+  div.innerHTML='<div class="row"><div class="ava">S</div><div><b>SHADOW ANGEL</b><p class="muted">الآن • القنيطرة</p></div></div><p style="margin-top:10px">'+t+'</p>'+mediaHtml+'<div class="actions"><button onclick="likeBtn(this)">♥ <span>0</span> إعجاب</button><button onclick="commentBtn(this)">💬 تعليق</button><button onclick="alert(\'تمت المشاركة\')">↗ مشاركة</button></div><div class="cbox"></div>';
+  var feed=document.getElementById('feed');
+  feed.insertBefore(div, feed.firstChild);
+  document.getElementById('postText').value='';
+  document.getElementById('mediaPreview').innerHTML='';
+  document.getElementById('picked').textContent='';
+  picked=''; pickedType='';
+  closePost(); go('home');
+}
+function doSearch(q){
+  var el=document.getElementById('searchRes');
+  if(el) el.innerHTML='<b>نتائج لـ: '+q+'</b><p class="muted">MAAKLY • سوق ماكلي • SHADOW ANGEL • صفحات</p>';
+}
+function setLang(l,btn){
+  document.documentElement.dir=(l==='ar'?'rtl':'ltr');
+  document.documentElement.lang=l;
+  try{localStorage.setItem('maakly_lang',l);}catch(e){}
+}
+function changeCover(input){
+  var f=input.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(e){ setCover(e.target.result); try{localStorage.setItem('maakly_cover', e.target.result);}catch(err){} };
+  r.readAsDataURL(f);
+}
+function setCover(src){ var img=document.getElementById('coverImg'); var txt=document.getElementById('coverTxt'); if(img){img.src=src; img.classList.add('show');} if(txt) txt.style.display='none'; }
+function changeAvatar(input){
+  var f=input.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(e){ setAvatar(e.target.result); try{localStorage.setItem('maakly_avatar', e.target.result);}catch(err){} };
+  r.readAsDataURL(f);
+}
+function setAvatar(src){ var img=document.getElementById('avaImg'); var txt=document.getElementById('avaTxt'); if(img){img.src=src; img.classList.add('show');} if(txt) txt.style.display='none'; var homeAva=document.getElementById('homeAva'); if(homeAva){homeAva.innerHTML='<img src="'+src+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';} }
+// سطر 568: var DEFAULT_PHOTO="data:image/jpeg;base64,..." — صورة SHADOW ANGEL الأصلية، كترجع فالملف الكامل
+function restorePhotos(){ setCover(DEFAULT_PHOTO); setAvatar(DEFAULT_PHOTO); try{localStorage.setItem('maakly_cover', DEFAULT_PHOTO); localStorage.setItem('maakly_avatar', DEFAULT_PHOTO);}catch(e){} }
+function removeAvatar(){
+  try{localStorage.removeItem('maakly_avatar');}catch(e){}
+  var img=document.getElementById('avaImg'); if(img){img.src=''; img.classList.remove('show');}
+  var txt=document.getElementById('avaTxt'); if(txt) txt.style.display='';
+  var homeAva=document.getElementById('homeAva'); if(homeAva) homeAva.textContent='S';
+}
+function removeCover(){
+  try{localStorage.removeItem('maakly_cover');}catch(e){}
+  var img=document.getElementById('coverImg'); if(img){img.src=''; img.classList.remove('show');}
+  var txt=document.getElementById('coverTxt'); if(txt) txt.style.display='';
+}
+function loadProfilePhotos(){ try{ var c=localStorage.getItem('maakly_cover'); if(c) setCover(c); else setCover(DEFAULT_PHOTO); var a=localStorage.getItem('maakly_avatar'); if(a) setAvatar(a); else setAvatar(DEFAULT_PHOTO); }catch(e){ setCover(DEFAULT_PHOTO); setAvatar(DEFAULT_PHOTO); } }
+loadProfilePhotos(); renderReels();
+go('home');
+</script>
+
+<script>
+function previewImg(input, imgId){
+  var f = input.files && input.files[0];
+  if(!f) return;
+  var url = URL.createObjectURL(f);
+  var el = document.getElementById(imgId);
+  if(el){ el.src = url; el.style.display = 'block'; }
+  if(imgId==='profileImg'){ var w=document.getElementById('profileAvaWrap'); if(w) w.style.display='none'; }
+  try{ localStorage.setItem('maakly_'+imgId, url); }catch(e){}
+}
+</script>
+<!-- سطر 598: نافذة التعليقات commentModal -->
+<div id="commentModal" class="modal cssModal proSheet"><div class="box"><div class="sheetHandle"></div><h3>التعليقات • 86</h3><div class="proComment"><div class="ava">S</div><div class="cBubble"><b>SHADOW ANGEL</b><p>ناضي 🔥</p></div></div><div class="proInputRow"><input placeholder="كتب تعليق..."><button>نشر</button></div></div></div>
+<!-- سطر 599: نافذة المشاركة shareModal -->
+<div id="shareModal" class="modal cssModal proSheet"><div class="box"><div class="sheetHandle"></div><h3>مشاركة المنشور</h3><div class="proShareOpt"><div class="sIc" style="background:#e7f3ff">↗</div><b>مشاركة في القصة</b></div><div class="proShareOpt"><div class="sIc" style="background:#e8f5e9">💬</div><b>إرسال في رسالة</b></div><div class="proShareOpt"><div class="sIc" style="background:#fff3e0">🔗</div><b>نسخ الرابط</b></div></div></div>
+
+<!-- DEV -->
+<a href="#devPin" class="devDot" title="•"></a>
+
+<!-- سطر 604: نافذة PIN المطور -->
+<div id="devPin" class="modal cssModal devModal"><div class="box" style="max-width:360px;text-align:center"><h3>🔒 لوحة المطور</h3><input id="devPinInput" type="password" placeholder="دخل PIN — 2001"><a href="#devPanel">دخول</a></div></div>
+
+<div id="devPanel" class="modal cssModal devModal"><div class="devBox"><div style="display:flex;justify-content:space-between"><h2>🛠️ لوحة المطور</h2><a href="#">🔒 قفل</a></div><p class="muted">MAAKLY</p>
+
+<div class="devStat"><div><b>1,000,000</b><span>متابع MAAKLY</span></div><div><b>1.1 ألف</b><span>صديق</span></div><div><b>6</b><span>صفحات</span></div><div><b>3</b><span>إعلانات</span></div></div>
+
+<div class="devSection"><h4>✅ الحساب الرسمي — MAAKLY</h4><div class="devRow"><span><b>MAAKLY ✓</b> — الحساب الرسمي</span><span style="color:#1877f2">نشيط</span></div><textarea id="devPostText" placeholder="..."></textarea><a href="#devPosted">📣 نشر كـ MAAKLY</a><div class="devRow"><span>المنشورات الرسمية</span><span>86</span></div><div class="devRow"><span>الريلز الرسمية</span><span>12</span></div></div>
+
+<div class="devSection"><h4>🎬 مقطع فيديو — الحساب الرسمي</h4>
+<p class="muted">رفع فيديو ونشره كـ MAAKLY الرسمي فالريلز</p>
+<label for="devVideoInput">📹 اختار فيديو من الهاتف</label>
+<input type="file" id="devVideoInput" accept="video/*" style="display:none" onchange="previewDevVideo(this)">
+<video id="devVideoPreview" controls style="display:none;width:100%;border-radius:12px;margin-top:10px;max-height:280px;background:#000"></video>
+<input placeholder="عنوان الفيديو">
+<input placeholder="وصف الفيديو">
+<div style="display:flex;gap:8px"><a href="#devVideoPosted">🎬 نشر فيديو</a><a href="#devVideoPosted">📱 نشر كريلز</a></div>
+<div class="devAd"><div class="adTop"><b>🎬 فيديو MAAKLY الرسمي</b><span>● منشور</span></div><p class="muted">12,400 مشاهدة • 1,240 إعجاب • اليوم</p></div>
+<div class="devAd"><div class="adTop"><b>🎬 ريلز سوق ماكلي</b><span>● منشور</span></div><p class="muted">8,200 مشاهدة • 850 إعجاب • أمس</p></div>
+</div>
+
+<!-- سطر 625: قسم الإعلانات -->
+<div class="devSection"><h4>📣 الإعلانات</h4><input placeholder="عنوان الإعلان"><input placeholder="الميزانية"><input placeholder="الجمهور"><a href="#devAdCreated">إنشاء إعلان</a></div>
+
+<div class="devSection"><h4>🔑 جميع الصلاحيات</h4>
+<div class="devRow"><span>نشر كحساب رسمي</span><label><input type="checkbox" class="devCheck" checked><span class="devToggle"></span></label></div>
+<div class="devRow"><span>إنشاء / إيقاف إعلانات</span><label><input type="checkbox" class="devCheck" checked><span class="devToggle"></span></label></div>
+<div class="devRow"><span>حذف أي منشور</span><label><input type="checkbox" class="devCheck" checked><span class="devToggle"></span></label></div>
+<div class="devRow"><span>إدارة الصفحات</span><label><input type="checkbox" class="devCheck" checked><span class="devToggle"></span></label></div>
+<div class="devRow"><span>إدارة السوق</span><label><input type="checkbox" class="devCheck" checked><span class="devToggle"></span></label></div>
+<div class="devRow"><span>إدارة المستخدمين</span><label><input type="checkbox" class="devCheck" checked><span class="devToggle"></span></label></div>
+<div class="devRow"><span>الحماية والأمان</span><label><input type="checkbox" class="devCheck" checked><span class="devToggle"></span></label></div>
+<div class="devRow"><span>البيع — مقفول حتى 10,000 مستخدم</span><span>🔒 مقفول</span></div>
+</div>
+
+<div class="devSection"><h4>📋 نسخ كود التطبيق</h4>
+<p class="muted">نسخ كود HTML كامل ديال MAAKLY</p>
+<button class="copyBtn" onclick="copyAppCode(this)">📋 نسخ كود التطبيق</button>
+<p class="muted" id="appCopyMsg" style="display:none;color:#00a400">✅ تم نسخ كود التطبيق</p></div>
+<div class="devSection"><h4>👥 المستخدمون</h4><div class="devRow"><span>سارة — نشيطة</span><span>حظر / تعديل</span></div><div class="devRow"><span>يوسف — نشيط</span><span>حظر / تعديل</span></div><div class="devRow"><span>أمين — نشيط</span><span>حظر / تعديل</span></div></div>
+<a href="#">🔒 قفل اللوحة ومسح الدخول</a>
+</div></div>
+
+<div id="devPosted" class="modal cssModal devModal"><div class="box"><h3>✅ تم النشر كـ MAAKLY</h3><p class="muted">المنشور الرسمي تنشر فالرئيسية</p><a href="#devPanel">رجوع للوحة</a></div></div>
+<div id="devAdCreated" class="modal cssModal devModal"><div class="box"><h3>✅ تم إنشاء الإعلان</h3><p class="muted">الإعلان دخل للمراجعة وغادي يبدا يبان</p><a href="#devPanel">رجوع للوحة</a></div></div>
+<div id="devVideoPosted" class="modal cssModal devModal"><div class="box"><h3>✅ تم نشر الفيديو كـ MAAKLY</h3><p class="muted">الفيديو تنشر فالرئيسية والريلز</p><a href="#devPanel">رجوع للوحة</a></div></div>
+
+<script>
+(function(){
+  var KEY='maakly_followers_extra';
+  var extra = parseInt(localStorage.getItem(KEY)||'0',10) || 0;
+  var base = 1000000;
+  function fmt(n){ return n.toLocaleString('en-US'); }
+  function render(){
+    document.querySelectorAll('.maaklyFollowers').forEach(function(el){ el.textContent = fmt(base + extra); });
+    var btn = document.getElementById('followMaaklyPublic');
+    if(btn) btn.checked = extra > 0;
+  }
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.id==='followMaaklyPublic'){
+      if(e.target.checked){ extra = extra + 1; } else { extra = Math.max(0, extra - 1); }
+      localStorage.setItem(KEY, String(extra));
+      render();
+    }
+  });
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', render); } else { render(); }
+})();
+</script>
+
+<!-- ACCOUNTS -->
+<div id="accountsModal" class="modal cssModal"><div class="box" style="max-width:400px">
+<h3>👥 الحسابات</h3><p class="muted">كل مستخدم عندو حساب خاص بيه</p>
+<div id="accountsList"></div>
+<div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px"><h4>➕ حساب جديد</h4>
+<input id="newAccName" placeholder="الاسم الكامل">
+<input id="newAccUser" placeholder="اسم المستخدم @">
+<a href="#" id="createAccBtn" class="accBtn" style="display:block;background:#1877f2;color:#fff;margin-top:8px">إنشاء حساب</a></div>
+<a href="#" id="logoutBtn" style="display:block;text-align:center;padding:12px;background:#1c1e21;color:#fff;border-radius:10px;font-weight:800;text-decoration:none;margin-top:8px">🚪 تسجيل خروج</a><a href="#" style="display:block;text-align:center;padding:11px;color:#65676b;text-decoration:none;margin-top:8px">إغلاق</a>
+</div></div>
+
+<script>
+(function(){
+  var KEY='maakly_accounts', CUR='maakly_current_acc';
+  var defaults=[
+    {id:'shadow', name:'SHADOW ANGEL', user:'shadow1_angel', letter:'S', color:'#1877f2', bio:'القنيطرة • الرباط • المهدية'},
+    {id:'maakly', name:'MAAKLY', user:'maakly', letter:'M', color:'#000', bio:'الصفحة الرسمية'},
+    {id:'ferda', name:'FERDA', user:'ferdaa4391', letter:'F', color:'#e91e63', bio:'حساب شخصي'}
+  ];
+  function load(){ try{ var a=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(a)&&a.length) return a; }catch(e){} return defaults.slice(); }
+  function save(a){ localStorage.setItem(KEY, JSON.stringify(a)); }
+  function getCur(){ return localStorage.getItem(CUR) || 'shadow'; }
+  function setCur(id){ localStorage.setItem(CUR, id); render(); }
+  function render(){
+    var accs=load(), cur=getCur();
+    var list=document.getElementById('accountsList');
+    if(list){
+      list.innerHTML = accs.map(function(a){
+        var active = a.id===cur ? 'active' : '';
+        var check = a.id===cur ? ' <span style="color:#1877f2">✓ الحالي</span>' : '';
+        return '<div class="accCard '+active+'" data-acc="'+a.id+'"><div class="accAvatar" style="background:'+(a.color||'#1877f2')+'">'+(a.letter||a.name.charAt(0))+'</div><div style="flex:1"><div class="accName">'+a.name+check+'</div><div class="accSub">@'+a.user+' • '+(a.bio||'')+'</div></div><span style="font-size:13px;color:#1877f2;font-weight:800">دخول</span></div>';
+      }).join('');
+      list.querySelectorAll('.accCard').forEach(function(c){ c.onclick=function(){ setCur(c.getAttribute('data-acc')); }; });
+    }
+    var curAcc = accs.find(function(a){return a.id===cur}) || accs[0];
+    document.querySelectorAll('.currentAccName').forEach(function(el){ el.textContent = curAcc.name; });
+    document.querySelectorAll('.currentAccUser').forEach(function(el){ el.textContent = '@'+curAcc.user; });
+  }
+  document.addEventListener('click', function(e){
+    var b=document.getElementById('createAccBtn');
+    if(e.target===b){
+      e.preventDefault();
+      var name=document.getElementById('newAccName').value.trim();
+      var user=document.getElementById('newAccUser').value.trim().replace('@','');
+      if(!name){ alert('كتب الاسم'); return; }
+      var accs=load();
+      var id='u'+Date.now();
+      accs.push({id:id, name:name, user:user||('user'+accs.length), letter:name.charAt(0).toUpperCase(), color:'#00a400', bio:'حساب جديد'});
+      save(accs); setCur(id);
+      document.getElementById('newAccName').value=''; document.getElementById('newAccUser').value='';
+      alert('تم إنشاء حساب '+name);
+    }
+  });
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', render); } else { render(); }
+})();
+</script>
+
+<script>
+(function(){
+  var SESS='maakly_session', ACC='maakly_accounts';
+  function getAccs(){ try{ return JSON.parse(localStorage.getItem(ACC))||[]; }catch(e){ return []; } }
+  function saveAccs(a){ localStorage.setItem(ACC, JSON.stringify(a)); }
+  function showGate(show){ var g=document.getElementById('authGate'); if(g) g.classList.toggle('hidden', !show); }
+  function isLogged(){ return !!localStorage.getItem(SESS); }
+  function login(user, pass){
+    var accs=getAccs();
+    var found = accs.find(function(a){ return a.user===user || a.email===user; });
+    if(found && found.pass===pass){
+      localStorage.setItem(SESS, JSON.stringify({id:found.id, name:found.name, user:found.user}));
+      showGate(false); return true;
+    }
