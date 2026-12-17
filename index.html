@@ -443,8 +443,8 @@ function renderReels(){
       +'<div class="reelSide">'
       +'<button onclick="likeReel('+r.id+',this)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.5-9 9-9 9z"/></svg></button><span>'+r.likes+'</span>'
       +'<button onclick="commentReel('+r.id+')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button><span>'+r.comments.length+'</span>'
-      +'<button onclick="alert('تمت المشاركة')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 16V4M7 9l5-5 5 5"/></svg></button><span>مشاركة</span>'
-      +'<button onclick="this.classList.toggle('on');alert('تم الحفظ')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button><span>حفظ</span>'
+      +'<button onclick="alert(\'تمت المشاركة\')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 16V4M7 9l5-5 5 5"/></svg></button><span>مشاركة</span>'
+      +'<button onclick="this.classList.toggle(\'on\');alert(\'تم الحفظ\')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button><span>حفظ</span>'
       +'</div></div>';
   }
   el.innerHTML=html;
@@ -1240,6 +1240,24 @@ function start(){ if(!window.supabase)return setTimeout(start,500);
   var lc={},mine={},by={};
   (likes.data||[]).forEach(function(l){lc[l.post_id]=(lc[l.post_id]||0)+1;if(l.user_id===me)mine[l.post_id]=1});
   (cmts.data||[]).forEach(function(c){(by[c.post_id]=by[c.post_id]||[]).push(c)});
+  /* MAAKLY algorithm: like Facebook ranking */
+  var fol=await db.from('follows').select('followed_id').eq('follower_id',me);
+  var followed={};(fol.data||[]).forEach(function(f){followed[f.followed_id]=1});
+  var now=Date.now();
+  r.data.forEach(function(post){
+   var ageH=(now-new Date(post.created_at).getTime())/3600000;
+   var score=0;
+   score+=(lc[post.id]||0)*2;                 /* likes */
+   score+=((by[post.id]||[]).length)*3;       /* comments weigh more */
+   if(followed[post.author_id])score+=15;     /* people you follow first */
+   if(post.author_id===me)score+=5;           /* your own posts */
+   if(post.is_official)score+=20;             /* official MAAKLY */
+   if(post.media_type==='video')score+=4;     /* video boost */
+   if(post.media_type==='image')score+=2;     /* photo boost */
+   score+=Math.max(0,24-ageH);                /* fresh posts rise, fade in a day */
+   post._score=score;
+  });
+  r.data.sort(function(a,b){return b._score-a._score});
   feed.innerHTML=r.data.map(function(post){var pr=post.profiles||{};
    var media=post.media_url?(post.media_type==='video'?'<video src="'+post.media_url+'" controls style="width:100%;border-radius:12px"></video>':'<img src="'+post.media_url+'" style="width:100%;border-radius:12px">'):'';
    var cs=(by[post.id]||[]).map(function(c){return '<div style="background:#f0f2f5;border-radius:12px;padding:7px 11px;margin:5px 0;font-size:13px"><b>'+esc(c.profiles?c.profiles.name:'مستخدم')+'</b> '+esc(c.text)+'</div>'}).join('');
@@ -1477,12 +1495,12 @@ function start(){ if(!window.mkDb)return setTimeout(start,400);
  async function check(){var r=await db.auth.getSession();
   if(r.data.session)unlock();else lock()}
  db.auth.onAuthStateChange(function(ev,session){if(session)unlock();else lock()});
- check(); setInterval(check,4000);
+ check(); setInterval(check,8000);
 }
 start();
 })();
 </script>
-<script id="mkVersion">document.title="MAAKLY";var v=document.createElement("div");v.textContent="MAAKLY • النسخة الجديدة";v.style.cssText="position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#999;z-index:5;pointer-events:none";document.body.appendChild(v);</script>
+<script id="mkVersion">document.title="MAAKLY";var v=document.createElement("div");v.textContent="MAAKLY • نسخة 6";v.style.cssText="position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#999;z-index:5;pointer-events:none";document.body.appendChild(v);</script>
 <script id="mkPersonalJs">(function(){
 function start(){ if(!window.mkDb)return setTimeout(start,600);
  var db=window.mkDb, me=null, pr=null;
@@ -1539,6 +1557,238 @@ function start(){ if(!window.mkDb)return setTimeout(start,600);
  },true);
  db.auth.onAuthStateChange(function(){setTimeout(load,900)});
  setTimeout(load,1600); setInterval(load,20000);
+}
+start();
+})();
+</script>
+
+<script id="mkAlgoJs">(function(){
+function start(){ if(!window.mkDb)return setTimeout(start,700);
+ var db=window.mkDb, me=null;
+ function $(id){return document.getElementById(id)}
+ function esc(t){return (t||'').replace(/</g,'&lt;')}
+ async function suggestions(){
+  var v=$('view-pages'); if(!v||!me)return;
+  var profs=await db.from('profiles').select('*').neq('id',me).limit(100);
+  var fol=await db.from('follows').select('*');
+  var mine={},followersOf={},followingOf={};
+  (fol.data||[]).forEach(function(f){
+   (followersOf[f.followed_id]=followersOf[f.followed_id]||{})[f.follower_id]=1;
+   (followingOf[f.follower_id]=followingOf[f.follower_id]||{})[f.followed_id]=1;
+   if(f.follower_id===me)mine[f.followed_id]=1});
+  var myFollowing=Object.keys(mine);
+  var scored=(profs.data||[]).filter(function(pr){return !mine[pr.id]}).map(function(pr){
+   var mutual=0;
+   myFollowing.forEach(function(fid){if(followingOf[fid]&&followingOf[fid][pr.id])mutual++});
+   var followers=Object.keys(followersOf[pr.id]||{}).length;
+   return {pr:pr,mutual:mutual,score:mutual*10+followers}});
+  scored.sort(function(a,b){return b.score-a.score});
+  var old=$('mkSuggest'); if(old)old.remove();
+  if(!scored.length)return;
+  var box=document.createElement('div');box.id='mkSuggest';box.className='card';
+  box.innerHTML='<h3>أشخاص قد تعرفهم</h3>'+scored.slice(0,10).map(function(x){
+   return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee">'
+   +(x.pr.avatar_url?'<img src="'+x.pr.avatar_url+'" style="width:42px;height:42px;border-radius:50%;object-fit:cover">':'<div class="ava" style="width:42px;height:42px">'+esc((x.pr.name||'م')[0])+'</div>')
+   +'<div style="flex:1"><b>'+esc(x.pr.name)+'</b><br><small class="muted">@'+esc(x.pr.username)
+   +(x.mutual?' • '+x.mutual+' أصدقاء مشتركين':'')+'</small></div>'
+   +'<button class="mkSugFollow" data-id="'+x.pr.id+'" style="border:0;border-radius:9px;padding:9px 16px;font-weight:800;cursor:pointer;background:#1877f2;color:#fff">متابعة</button></div>'}).join('');
+  v.insertBefore(box,v.firstChild);
+  box.querySelectorAll('.mkSugFollow').forEach(function(b){b.onclick=async function(){
+   await db.from('follows').insert({follower_id:me,followed_id:b.dataset.id});suggestions()}});
+ }
+ async function trending(){
+  var feed=$('feed'); if(!feed||!me)return;
+  var r=await db.from('posts').select('text,created_at').order('created_at',{ascending:false}).limit(200);
+  var count={},now=Date.now();
+  (r.data||[]).forEach(function(post){
+   var ageH=(now-new Date(post.created_at).getTime())/3600000;
+   var w=ageH<24?3:(ageH<72?1:0.3);
+   (post.text||'').split(/\s+/).forEach(function(word){
+    if(word[0]==='#'&&word.length>2)count[word]=(count[word]||0)+w})});
+  var tags=Object.keys(count).sort(function(a,b){return count[b]-count[a]}).slice(0,8);
+  var old=$('mkTrending'); if(old)old.remove();
+  if(!tags.length)return;
+  var box=document.createElement('div');box.id='mkTrending';box.className='card';
+  box.innerHTML='<h3>🔥 الرائج فـ MAAKLY</h3><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">'
+   +tags.map(function(t){return '<span style="background:#f0f2f5;border-radius:16px;padding:7px 13px;font-weight:700;color:#1877f2">'+esc(t)+'</span>'}).join('')+'</div>';
+  feed.parentNode.insertBefore(box,feed);
+ }
+ async function reelsAlgo(){
+  var list=$('reelsList'); if(!list||!me)return;
+  var r=await db.from('posts').select('*,profiles(name,username)').eq('media_type','video').limit(50);
+  if(!r.data||!r.data.length)return;
+  var likes=await db.from('likes').select('post_id');
+  var cmts=await db.from('comments').select('post_id');
+  var lc={},cc={};
+  (likes.data||[]).forEach(function(l){lc[l.post_id]=(lc[l.post_id]||0)+1});
+  (cmts.data||[]).forEach(function(c){cc[c.post_id]=(cc[c.post_id]||0)+1});
+  var fol=await db.from('follows').select('followed_id').eq('follower_id',me);
+  var followed={};(fol.data||[]).forEach(function(f){followed[f.followed_id]=1});
+  var now=Date.now();
+  r.data.forEach(function(post){
+   var ageH=(now-new Date(post.created_at).getTime())/3600000;
+   post._s=(lc[post.id]||0)*2+(cc[post.id]||0)*3+(followed[post.author_id]?15:0)
+    +(post.is_official?20:0)+Math.max(0,48-ageH)});
+  r.data.sort(function(a,b){return b._s-a._s});
+  list.innerHTML=r.data.map(function(post){var pr=post.profiles||{};
+   return '<div style="margin-bottom:14px"><video src="'+post.media_url+'" controls playsinline style="width:100%;border-radius:16px;background:#000"></video>'
+   +'<b>'+esc(pr.name||'مستخدم')+'</b> <span class="muted">@'+esc(pr.username||'')+'</span>'
+   +(post.text?'<p>'+esc(post.text)+'</p>':'')+'</div>'}).join('');
+ }
+ async function init(){var u=await db.auth.getUser();if(!u.data.user)return;me=u.data.user.id;
+  suggestions();trending();reelsAlgo()}
+ db.auth.onAuthStateChange(function(){setTimeout(init,1000)});
+ setTimeout(init,2200); setInterval(init,60000);
+}
+start();
+})();
+</script>
+
+<script id="mkFeaturesJs">(function(){
+/* installable app */
+try{
+ var manifest={name:'MAAKLY',short_name:'MAAKLY',start_url:'.',display:'standalone',
+  background_color:'#ffffff',theme_color:'#1877f2',
+  icons:[{src:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#1877f2"/><text x="50" y="68" font-size="58" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">M</text></svg>'),sizes:'any',type:'image/svg+xml'}]};
+ var link=document.createElement('link');link.rel='manifest';
+ link.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+ document.head.appendChild(link);
+ var meta=document.createElement('meta');meta.name='theme-color';meta.content='#1877f2';
+ document.head.appendChild(meta);
+}catch(e){}
+var deferred=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;showInstall()});
+function showInstall(){
+ if(document.getElementById('mkInstall'))return;
+ var b=document.createElement('button');b.id='mkInstall';b.textContent='📱 صبّب MAAKLY فتيليفونك';
+ b.style.cssText='position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:9000;border:0;background:#1877f2;color:#fff;font-weight:800;padding:12px 20px;border-radius:24px;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer';
+ b.onclick=async function(){if(deferred){deferred.prompt();await deferred.userChoice;b.remove()}
+  else alert('برك على ⋮ فالمتصفح واختار: إضافة إلى الشاشة الرئيسية')};
+ document.body.appendChild(b);
+ setTimeout(function(){if(b.parentNode)b.remove()},20000);
+}
+setTimeout(showInstall,4000);
+
+function start(){ if(!window.mkDb)return setTimeout(start,700);
+ var db=window.mkDb, me=null;
+ function $(id){return document.getElementById(id)}
+ function esc(t){return (t||'').replace(/</g,'&lt;')}
+ function toast(t){var el=$('toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none'},3000)}}
+ /* online presence */
+ async function heartbeat(){if(!me)return;
+  try{await db.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me)}catch(e){}}
+ /* reactions + share + save + report + delete on feed posts */
+ var REACTIONS=[['like','👍'],['love','❤️'],['haha','😆'],['wow','😮'],['sad','😢'],['angry','😡']];
+ function decorate(){
+  document.querySelectorAll('.mkDbLike').forEach(function(el){
+   if(el.dataset.done)return; el.dataset.done=1;
+   var bar=document.createElement('span');
+   bar.style.cssText='display:inline-flex;gap:10px;margin-inline-start:14px';
+   bar.innerHTML='<span class="mkReact" style="cursor:pointer">😊 تفاعل</span>'
+    +'<span class="mkShare" style="cursor:pointer">↗ مشاركة</span>'
+    +'<span class="mkSave" style="cursor:pointer">🔖 حفظ</span>'
+    +'<span class="mkReport" style="cursor:pointer">⚑</span>';
+   el.parentNode.appendChild(bar);
+   bar.querySelector('.mkReact').onclick=function(){
+    var old=document.getElementById('mkReactBar'); if(old)old.remove();
+    var rb=document.createElement('div');rb.id='mkReactBar';
+    rb.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#fff;border-radius:30px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 16px;z-index:9500;font-size:26px;display:flex;gap:12px';
+    rb.innerHTML=REACTIONS.map(function(r){return '<span data-r="'+r[0]+'" style="cursor:pointer">'+r[1]+'</span>'}).join('');
+    document.body.appendChild(rb);
+    rb.querySelectorAll('span').forEach(function(sp){sp.onclick=async function(){
+     await db.from('likes').upsert({post_id:el.dataset.id,user_id:me,reaction:sp.dataset.r},{onConflict:'post_id,user_id'});
+     rb.remove();toast(sp.textContent);if(window.mkRenderFeed)mkRenderFeed()}});
+    setTimeout(function(){if(rb.parentNode)rb.remove()},6000)};
+   bar.querySelector('.mkShare').onclick=async function(){
+    var data={title:'MAAKLY',text:'شوف هاد المنشور فـ MAAKLY',url:location.href};
+    if(navigator.share)try{await navigator.share(data)}catch(e){}
+    else{try{await navigator.clipboard.writeText(location.href);toast('تنسخ الليان ✅')}catch(e){}}};
+   bar.querySelector('.mkSave').onclick=async function(){
+    var r=await db.from('saves').insert({user_id:me,post_id:el.dataset.id});
+    toast(r.error?'محفوظ عندك من قبل':'تحفظ المنشور 🔖')};
+   bar.querySelector('.mkReport').onclick=async function(){
+    if(!confirm('تبليغ على هاد المنشور؟'))return;
+    var r=await db.from('reports').insert({reporter_id:me,post_id:el.dataset.id,reason:'report'});
+    toast(r.error?r.error.message:'وصل التبليغ للمطور ⚑')};
+  });
+ }
+ setInterval(decorate,2500);
+ /* groups */
+ async function groups(){
+  var v=$('view-pages'); if(!v||!me)return;
+  var r=await db.from('groups').select('*,group_members(user_id)').order('created_at',{ascending:false}).limit(30);
+  var old=$('mkGroups'); if(old)old.remove();
+  var box=document.createElement('div');box.id='mkGroups';box.className='card';
+  box.innerHTML='<h3>المجموعات 👥</h3>'
+   +'<button id="mkNewGroup" style="border:0;background:#1877f2;color:#fff;font-weight:800;padding:10px 16px;border-radius:9px;cursor:pointer;margin:8px 0">+ مجموعة جديدة</button>'
+   +((r.data&&r.data.length)?r.data.map(function(g){
+     var members=(g.group_members||[]).length;
+     var joined=(g.group_members||[]).some(function(m){return m.user_id===me});
+     return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee">'
+      +'<div class="ava" style="width:42px;height:42px">'+esc((g.name||'م')[0])+'</div>'
+      +'<div style="flex:1"><b>'+esc(g.name)+'</b><br><small class="muted">'+members+' عضو'+(g.description?' • '+esc(g.description):'')+'</small></div>'
+      +'<button class="mkJoinGroup" data-id="'+g.id+'" data-joined="'+(joined?1:0)+'" style="border:0;border-radius:9px;padding:9px 16px;font-weight:800;cursor:pointer;background:'+(joined?'#e4e6eb':'#1877f2')+';color:'+(joined?'#000':'#fff')+'">'+(joined?'عضو ✓':'انضم')+'</button></div>'}).join('')
+    :'<p class="muted">ما كاينة حتى مجموعة، صاوب الأولى</p>');
+  v.appendChild(box);
+  $('mkNewGroup').onclick=async function(){
+   var name=prompt('اسم المجموعة'); if(!name)return;
+   var desc=prompt('وصف قصير','')||'';
+   var ins=await db.from('groups').insert({name:name.trim(),description:desc.trim(),owner_id:me}).select().single();
+   if(ins.error){toast(ins.error.message);return}
+   await db.from('group_members').insert({group_id:ins.data.id,user_id:me});
+   toast('تصاوبات المجموعة 🎉');groups()};
+  box.querySelectorAll('.mkJoinGroup').forEach(function(b){b.onclick=async function(){
+   if(b.dataset.joined==='1')await db.from('group_members').delete().eq('group_id',b.dataset.id).eq('user_id',me);
+   else await db.from('group_members').insert({group_id:b.dataset.id,user_id:me});
+   groups()}});
+ }
+ /* block button in people list */
+ function decoratePeople(){
+  document.querySelectorAll('.mkFollowDb').forEach(function(b){
+   if(b.dataset.blockDone)return; b.dataset.blockDone=1;
+   var bl=document.createElement('button');bl.textContent='🚫';
+   bl.title='حظر';
+   bl.style.cssText='border:0;background:#f0f2f5;border-radius:9px;padding:9px 11px;cursor:pointer;margin-inline-start:6px';
+   b.after(bl);
+   bl.onclick=async function(){
+    if(!confirm('تحظر هاد الشخص؟ ما غاديش يبقى يصيفط ليك'))return;
+    var r=await db.from('blocks').insert({blocker_id:me,blocked_id:b.dataset.id});
+    toast(r.error?r.error.message:'تحظر 🚫')};
+  });
+ }
+ setInterval(decoratePeople,3000);
+ /* voice messages: mic button in chat */
+ setInterval(function(){
+  var inp=$('mkChatInp'),send=$('mkChatSend');
+  if(!inp||!send||$('mkMic'))return;
+  var mic=document.createElement('button');mic.id='mkMic';mic.textContent='🎙️';
+  mic.style.cssText='border:0;background:#f0f2f5;border-radius:50%;width:42px;height:42px;cursor:pointer;font-size:18px';
+  send.before(mic);
+  var rec=null,chunks=[];
+  mic.onclick=async function(){
+   if(rec){rec.stop();return}
+   try{
+    var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    rec=new MediaRecorder(stream);chunks=[];
+    rec.ondataavailable=function(e){chunks.push(e.data)};
+    rec.onstop=async function(){
+     mic.textContent='🎙️';stream.getTracks().forEach(function(t){t.stop()});
+     var blob=new Blob(chunks,{type:'audio/webm'});
+     var file=new File([blob],'voice_'+Date.now()+'.webm',{type:'audio/webm'});
+     var path=me+'/voice_'+Date.now()+'.webm';
+     var up=await db.storage.from('media').upload(path,file);
+     if(up.error){toast(up.error.message);rec=null;return}
+     var url=db.storage.from('media').getPublicUrl(path).data.publicUrl;
+     inp.value='🎙️ '+url; send.click(); rec=null;
+    };
+    rec.start();mic.textContent='⏹️';toast('كنسجل... برك مرة أخرى باش تصيفط');
+   }catch(e){toast('خاصك تسمح بالميكروفون')}
+  };
+ },2000);
+ async function init(){var u=await db.auth.getUser();if(!u.data.user)return;me=u.data.user.id;
+  heartbeat();groups();decorate()}
+ db.auth.onAuthStateChange(function(){setTimeout(init,1100)});
+ setTimeout(init,2400); setInterval(heartbeat,60000);
 }
 start();
 })();
